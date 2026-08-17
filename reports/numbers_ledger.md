@@ -118,3 +118,10 @@ Evolutionary strategy miner, compounding 12-book fitness, nested MINE/SELECT/JUD
 - C1 `min(mul(mcap_rank, mul(sub(mul(min(dist_ath, pdiv(funding_z_30, dist_high_28)), ts_std_14(turnover)), pos_missing), mcap)), min(amihud_14, mul(funding_z_7, pdiv(ts_mean_28(ts_std_14(turnover)), dist_high_28))))` total=-0.5490805600086217 vs BTC=-0.330774582304703 relSharpe=-0.14796674842554697 MaxDD=-0.7245028817923658 pass=False
 
 Mechanical, no post-hoc adjustment. Frozen products untouched.
+
+## Phase 7.e NFN-HTSK (record only; nothing adopted)
+
+- **NFN-HTSK PARKED** clauses a/b/c = False/False/False
+- PATHOLOGY-CURED `False` (mean best_epoch `7.802380952380952` ≥ 8, dead-rule frac `0.0` < 0.20, dispersion `0.020808505542811488` ≤ 0.010)
+- dispersion v0→v2 `0.023081138810684305` → `0.020808505542811488`
+- Δtail-IC `0.006007753279438047` Δoverlap `-0.005503886417756204`
