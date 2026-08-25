@@ -1,0 +1,21 @@
+[HB] arrays D=4292 NMAX=46 2014-11-06 -> 2026-08-06 | state (4292, 10) | 5s
+[HB] 16 purged walk-forward folds, OOS days 2836
+[HB] ===== ARM lfrm_notsk ===== cfg={'liquid': 1, 'tsk': 0, 'label_h': 3, 'rebirth': 1} params=417 folds=16 seeds=6 epochs=50
+[HB] lfrm_notsk fold  0/16 hold=-0.00285 driftC=0.1486 w=0.974 |A|=0.468 atoms=3.48 reb=1.0 19s
+[HB] lfrm_notsk fold  1/16 hold=+0.00104 driftC=0.1813 w=0.979 |A|=0.664 atoms=3.48 reb=1.7 18s
+[HB] lfrm_notsk fold  2/16 hold=+0.00246 driftC=0.2095 w=0.968 |A|=0.853 atoms=3.44 reb=3.0 23s
+[HB] lfrm_notsk fold  3/16 hold=+0.00231 driftC=0.2570 w=0.981 |A|=0.684 atoms=3.47 reb=2.0 17s
+[HB] lfrm_notsk fold  4/16 hold=+0.00250 driftC=0.3509 w=0.988 |A|=0.940 atoms=3.43 reb=2.7 26s
+[HB] lfrm_notsk fold  5/16 hold=+0.01082 driftC=0.2770 w=0.957 |A|=0.771 atoms=3.43 reb=2.0 23s
+[HB] lfrm_notsk fold  6/16 hold=+0.00757 driftC=0.2109 w=0.953 |A|=0.678 atoms=3.43 reb=1.3 19s
+[HB] lfrm_notsk fold  7/16 hold=+0.00185 driftC=0.2540 w=0.958 |A|=0.863 atoms=3.41 reb=2.0 26s
+[HB] lfrm_notsk fold  8/16 hold=-0.00290 driftC=0.3137 w=0.977 |A|=0.974 atoms=3.40 reb=2.0 32s
+[HB] lfrm_notsk fold  9/16 hold=+0.00022 driftC=0.3349 w=0.995 |A|=1.186 atoms=3.36 reb=2.7 38s
+[HB] lfrm_notsk fold 10/16 hold=+0.00139 driftC=0.2504 w=0.982 |A|=0.625 atoms=3.42 reb=1.3 23s
+[HB] lfrm_notsk fold 11/16 hold=+0.00471 driftC=0.2393 w=0.964 |A|=0.694 atoms=3.39 reb=1.3 25s
+[HB] lfrm_notsk fold 12/16 hold=+0.00143 driftC=0.1937 w=0.974 |A|=0.774 atoms=3.42 reb=1.7 32s
+[HB] lfrm_notsk fold 13/16 hold=+0.00311 driftC=0.1437 w=0.966 |A|=0.616 atoms=3.38 reb=1.0 25s
+[HB] lfrm_notsk fold 14/16 hold=+0.00165 driftC=0.2323 w=0.965 |A|=0.896 atoms=3.34 reb=1.7 33s
+[HB] lfrm_notsk fold 15/16 hold=-0.00018 driftC=0.1241 w=0.952 |A|=0.495 atoms=3.44 reb=0.7 25s
+[HB] lfrm_notsk written, 2756 scored dates
+[HB] train finished in 408s

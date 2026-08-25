@@ -1,0 +1,18 @@
+[
+  {
+    "tag": "H=7 pred, reb GIORNALIERO",
+    "arm": "p10",
+    "fold": 0,
+    "score_sd": 0.4264581799507141,
+    "eff_k": 8.054983139038086,
+    "n_univ": 35.46534653465346
+  },
+  {
+    "tag": "H=7 pred, reb GIORNALIERO",
+    "arm": "relrisk",
+    "fold": 0,
+    "score_sd": 0.27348825335502625,
+    "eff_k": 11.253087043762207,
+    "n_univ": 35.46534653465346
+  }
+]

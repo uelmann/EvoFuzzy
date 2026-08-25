@@ -1,3 +1,6 @@
 __pycache__/
 artifacts/
 *.pyc
+
+# oltre il limite di 100 MB di GitHub: resta locale e sul volume Modal
+data/panel.parquet

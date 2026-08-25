@@ -1,0 +1,21 @@
+{
+  "ent": null,
+  "ceil": null,
+  "a_node": null,
+  "a_hyp": null,
+  "gtemp": null,
+  "perp": null,
+  "used": null,
+  "gent": null,
+  "gload": null,
+  "pnorm": null,
+  "revin_g": null,
+  "revin_b": null,
+  "fz_sigma": null,
+  "keig": null,
+  "kfro": null,
+  "adv_acc": null,
+  "adv_major": null,
+  "lams": null,
+  "hold": -0.002289503542268185
+}

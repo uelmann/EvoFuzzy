@@ -1,0 +1,21 @@
+[HB] arrays D=4292 NMAX=46 2014-11-06 -> 2026-08-06 | state (4292, 10) | 5s
+[HB] 16 purged walk-forward folds, OOS days 2836
+[HB] ===== ARM static ===== cfg={'liquid': 0, 'tsk': 1, 'label_h': 3, 'rebirth': 1} params=417 folds=16 seeds=6 epochs=50
+[HB] static fold  0/16 hold=-0.00173 driftC=0.0000 w=0.950 |A|=0.000 atoms=3.47 reb=0.7 18s
+[HB] static fold  1/16 hold=+0.00077 driftC=0.0000 w=0.946 |A|=0.000 atoms=3.44 reb=2.0 18s
+[HB] static fold  2/16 hold=+0.00181 driftC=0.0000 w=0.953 |A|=0.000 atoms=3.45 reb=2.0 22s
+[HB] static fold  3/16 hold=+0.00273 driftC=0.0000 w=0.960 |A|=0.000 atoms=3.41 reb=1.3 16s
+[HB] static fold  4/16 hold=+0.00270 driftC=0.0000 w=0.960 |A|=0.000 atoms=3.43 reb=3.0 27s
+[HB] static fold  5/16 hold=+0.01070 driftC=0.0000 w=0.959 |A|=0.000 atoms=3.43 reb=2.7 27s
+[HB] static fold  6/16 hold=+0.00715 driftC=0.0000 w=0.963 |A|=0.000 atoms=3.43 reb=1.3 21s
+[HB] static fold  7/16 hold=+0.00249 driftC=0.0000 w=0.958 |A|=0.000 atoms=3.39 reb=1.3 27s
+[HB] static fold  8/16 hold=-0.00409 driftC=0.0000 w=0.951 |A|=0.000 atoms=3.42 reb=1.3 26s
+[HB] static fold  9/16 hold=+0.00015 driftC=0.0000 w=0.957 |A|=0.000 atoms=3.41 reb=1.7 27s
+[HB] static fold 10/16 hold=+0.00243 driftC=0.0000 w=0.952 |A|=0.000 atoms=3.42 reb=1.3 30s
+[HB] static fold 11/16 hold=+0.00558 driftC=0.0000 w=0.949 |A|=0.000 atoms=3.45 reb=1.3 35s
+[HB] static fold 12/16 hold=+0.00072 driftC=0.0000 w=0.950 |A|=0.000 atoms=3.45 reb=0.3 25s
+[HB] static fold 13/16 hold=+0.00431 driftC=0.0000 w=0.952 |A|=0.000 atoms=3.28 reb=2.3 48s
+[HB] static fold 14/16 hold=+0.00085 driftC=0.0000 w=0.943 |A|=0.000 atoms=3.38 reb=1.3 38s
+[HB] static fold 15/16 hold=-0.00058 driftC=0.0000 w=0.950 |A|=0.000 atoms=3.33 reb=2.0 36s
+[HB] static written, 2756 scored dates
+[HB] train finished in 446s

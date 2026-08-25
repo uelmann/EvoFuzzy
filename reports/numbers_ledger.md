@@ -125,3 +125,14 @@ Mechanical, no post-hoc adjustment. Frozen products untouched.
 - PATHOLOGY-CURED `False` (mean best_epoch `7.802380952380952` ≥ 8, dead-rule frac `0.0` < 0.20, dispersion `0.020808505542811488` ≤ 0.010)
 - dispersion v0→v2 `0.023081138810684305` → `0.020808505542811488`
 - Δtail-IC `0.006007753279438047` Δoverlap `-0.005503886417756204`
+## BTC-BEATER PHASE 8 MODEL-ZOO
+
+Three non-GBM classes on the daily CS (CS-ATTN / TabPFN v2 / ridge-on-ranks). Backtest/analysis only. Nothing adopted. Binance-hybrid priced. Independent of 7.c/7.d.
+
+**A CS-ATTN `NOT LIVE (null not run)`.** **B TabPFN `NOT LIVE (null not run)`.** **C RIDGE `NOT LIVE`.**
+
+LINEAR-CEILING YES: Arm C RankIC=0.1767 vs frozen RankIC=0.1622 (ratio=1.089, threshold=0.9) — nonlinearity contributes less than 10% of the daily signal; future daily modeling effort is unjustified.
+
+ORTHOGONAL SIGNAL: none. Best arm by RankIC=`ridge`. Judgment set=`full_oos`. GPU est USD=`0.22527377363708287`.
+
+Mechanical, no post-hoc adjustment. Frozen products untouched.

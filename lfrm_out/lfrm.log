@@ -1,0 +1,21 @@
+[HB] arrays D=4292 NMAX=46 2014-11-06 -> 2026-08-06 | state (4292, 10) | 4s
+[HB] 16 purged walk-forward folds, OOS days 2836
+[HB] ===== ARM lfrm ===== cfg={'liquid': 1, 'tsk': 1, 'label_h': 3, 'rebirth': 1} params=417 folds=16 seeds=6 epochs=50
+[HB] lfrm fold  0/16 hold=-0.00350 driftC=0.1112 w=0.964 |A|=0.354 atoms=3.47 reb=0.7 18s
+[HB] lfrm fold  1/16 hold=+0.00085 driftC=0.1434 w=0.993 |A|=0.569 atoms=3.46 reb=1.7 18s
+[HB] lfrm fold  2/16 hold=+0.00257 driftC=0.1885 w=0.974 |A|=0.717 atoms=3.48 reb=1.7 20s
+[HB] lfrm fold  3/16 hold=+0.00252 driftC=0.2808 w=0.965 |A|=0.782 atoms=3.44 reb=2.3 22s
+[HB] lfrm fold  4/16 hold=+0.00262 driftC=0.2410 w=0.964 |A|=0.617 atoms=3.44 reb=1.7 18s
+[HB] lfrm fold  5/16 hold=+0.01127 driftC=0.2180 w=0.957 |A|=0.635 atoms=3.47 reb=1.7 21s
+[HB] lfrm fold  6/16 hold=+0.00786 driftC=0.2144 w=0.950 |A|=0.672 atoms=3.44 reb=1.3 19s
+[HB] lfrm fold  7/16 hold=+0.00155 driftC=0.1911 w=0.974 |A|=0.778 atoms=3.41 reb=1.3 26s
+[HB] lfrm fold  8/16 hold=-0.00338 driftC=0.2292 w=0.962 |A|=0.746 atoms=3.44 reb=1.0 26s
+[HB] lfrm fold  9/16 hold=+0.00024 driftC=0.2324 w=0.975 |A|=0.840 atoms=3.41 reb=1.7 29s
+[HB] lfrm fold 10/16 hold=+0.00005 driftC=0.2381 w=0.964 |A|=0.656 atoms=3.44 reb=1.3 28s
+[HB] lfrm fold 11/16 hold=+0.00460 driftC=0.3013 w=0.960 |A|=0.890 atoms=3.38 reb=2.0 37s
+[HB] lfrm fold 12/16 hold=+0.00121 driftC=0.2026 w=0.960 |A|=0.791 atoms=3.38 reb=1.3 33s
+[HB] lfrm fold 13/16 hold=+0.00360 driftC=0.2044 w=0.973 |A|=0.824 atoms=3.37 reb=1.7 38s
+[HB] lfrm fold 14/16 hold=+0.00222 driftC=0.2409 w=0.983 |A|=0.902 atoms=3.36 reb=2.0 40s
+[HB] lfrm fold 15/16 hold=+0.00010 driftC=0.2216 w=0.983 |A|=0.811 atoms=3.38 reb=1.0 33s
+[HB] lfrm written, 2756 scored dates
+[HB] train finished in 431s
