@@ -4,6 +4,9 @@ CSRANK — Poh (2021) context-aware listwise ranker + RankGLU head.
 BACKTEST / ANALYSIS ONLY. CPU only. Zero GPU. Frozen products untouched.
 A1 runs first and alone.
 
+CPU workers request 8 GiB (not 16–32) so they actually schedule after preemption.
+Seed jobs resume from complete `{step}_seed{seed}.parquet` or per-fold shards.
+
 Usage:
   modal run --detach --timestamps csrank_pipeline.py --step a1
   modal run --detach --timestamps csrank_pipeline.py --step a0
@@ -39,7 +42,7 @@ image = (
         "lightgbm",
     )
     .pip_install("torch", extra_index_url="https://download.pytorch.org/whl/cpu")
-    .env({"PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": "", "OMP_NUM_THREADS": "4"})
+    .env({"PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": "", "OMP_NUM_THREADS": "2"})
     .add_local_python_source("baseline", "btcb", "csrank")
     .add_local_dir("configs", remote_path="/root/configs")
     .add_local_dir("tests", remote_path="/root/tests")
@@ -84,21 +87,28 @@ def _run_unit_tests() -> None:
         raise RuntimeError(f"csrank unit tests failed rc={rc}")
 
 
-@app.function(timeout=60 * 60 * 4, retries=0, volumes={"/data/quant": quant_vol}, cpu=4, memory=16384)
+@app.function(timeout=60 * 60 * 4, retries=2, volumes={"/data/quant": quant_vol}, cpu=2, memory=8192)
 def seed_job(item: dict) -> dict:
+    import torch
+
     from csrank.config import load_config
     from csrank.run import run_seed
 
+    torch.set_num_threads(2)
     step = str(item["step"])
     seed = int(item["seed"])
     cfg = load_config(_cfg_path(step))
     meta = json.loads(Path(item["meta_path"]).read_text())
-    rec = run_seed(cfg, WORK, seed, meta=meta)
+
+    def _ckpt() -> None:
+        quant_vol.commit()
+
+    rec = run_seed(cfg, WORK, seed, meta=meta, on_checkpoint=_ckpt)
     quant_vol.commit()
     return rec
 
 
-@app.function(timeout=60 * 60 * 8, retries=0, volumes={"/data/quant": quant_vol}, cpu=8, memory=32768)
+@app.function(timeout=60 * 60 * 8, retries=1, volumes={"/data/quant": quant_vol}, cpu=2, memory=8192)
 def run_step_job(step: str) -> dict:
     from csrank.backtest import aggregate_seeds, attention_beats_zscore
     from csrank.config import feature_names, load_config

@@ -196,6 +196,57 @@ def test_loss_is_soft_spearman_not_ndcg():
     assert torch.isfinite(L)
 
 
+def test_pred_covers_folds_and_resume_paths(tmp_path, monkeypatch):
+    from csrank import run as run_mod
+    from csrank.run import fold_pred_path, pred_covers_folds, seed_pred_path
+
+    df = pd.DataFrame({"fold_id": list(range(18)) * 2, "score": 1.0})
+    assert pred_covers_folds(df, 18)
+    assert not pred_covers_folds(df[df["fold_id"] != 17], 18)
+    assert not pred_covers_folds(pd.DataFrame({"score": [1.0]}), 18)
+    assert not pred_covers_folds(pd.DataFrame(), 18)
+    p = seed_pred_path("/tmp/csrank_work", "a1", 42)
+    assert p.name == "a1_seed42.parquet"
+    assert fold_pred_path("/tmp/csrank_work", "a1", 43, 16).name == "a1_seed43_fold16.parquet"
+
+    pred_dir = tmp_path / "preds"
+    pred_dir.mkdir()
+    rows = [
+        {
+            "date": pd.Timestamp("2020-01-01", tz="UTC"),
+            "id": 1,
+            "score": 0.1,
+            "y": 0.0,
+            "ret1": 0.0,
+            "vol": 0.1,
+            "fold_id": f,
+            "seed": 42,
+        }
+        for f in range(18)
+    ]
+    pd.DataFrame(rows).to_parquet(pred_dir / "a1_seed42.parquet", index=False)
+
+    def boom(*_a, **_k):
+        raise AssertionError("train_fold should not run on a complete seed parquet")
+
+    monkeypatch.setattr(run_mod, "train_fold", boom)
+    monkeypatch.setattr(
+        run_mod,
+        "metrics_for_seed",
+        lambda _pred, _cfg: {"rankic_mean": 0.01, "rankic_nw_t": 1.0, "beats_own_null": False},
+    )
+    monkeypatch.setattr(run_mod, "_count_params", lambda _cfg, _n_feat: (14081, 64))
+    rec = run_mod.run_seed(
+        {"step": "a1", "data": {"n_folds": 18}},
+        tmp_path,
+        42,
+        meta={"n_feat": 7, "cache_dir": str(tmp_path / "cache")},
+    )
+    assert rec["resumed"] is True
+    assert rec["n_params"] == 14081
+    assert rec["seed"] == 42
+
+
 def test_a1_has_zero_cs_attention_params():
     cfg = load_config(config_path_for_step("a1"))
     m, n, _ = build_model(cfg, n_feat=7)

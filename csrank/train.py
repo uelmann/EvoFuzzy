@@ -70,6 +70,7 @@ def train_fold(
     seed: int,
     device: str = "cpu",
 ) -> FoldTrainResult:
+    torch.set_num_threads(2)
     _seed_torch(seed)
     tcfg = cfg["train"]
     model, n_params, d_used = build_model(cfg, n_feat=cache.n_feat)

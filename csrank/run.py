@@ -114,42 +114,148 @@ def _folds_from_meta(meta: dict):
     return folds
 
 
-def run_seed(cfg: dict, work: Path, seed: int, meta: dict | None = None) -> dict:
+def seed_pred_path(work: Path, step: str, seed: int) -> Path:
+    return Path(work) / "preds" / f"{step}_seed{seed}.parquet"
+
+
+def fold_pred_path(work: Path, step: str, seed: int, fold_id: int) -> Path:
+    return Path(work) / "preds" / f"{step}_seed{seed}_fold{int(fold_id)}.parquet"
+
+
+def pred_covers_folds(pred: pd.DataFrame, n_folds: int) -> bool:
+    """True iff pred contains every fold_id in 0..n_folds-1."""
+    if pred is None or len(pred) == 0 or "fold_id" not in pred.columns:
+        return False
+    have = {int(x) for x in pred["fold_id"].dropna().unique()}
+    need = set(range(int(n_folds)))
+    return need.issubset(have)
+
+
+def _count_params(cfg: dict, n_feat: int) -> tuple[int, int]:
+    from csrank.model import build_model
+
+    _, n_params, d_model = build_model(cfg, n_feat=int(n_feat))
+    return int(n_params), int(d_model)
+
+
+def _write_pred(path: Path, pred: pd.DataFrame) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pred.to_parquet(path, index=False)
+
+
+def run_seed(
+    cfg: dict,
+    work: Path,
+    seed: int,
+    meta: dict | None = None,
+    on_checkpoint=None,
+) -> dict:
+    """Train 18 folds for one seed. Resume from a complete seed parquet or fold shards.
+
+    `on_checkpoint` is called after each fold shard / complete parquet write so the
+    Modal volume can commit and survive preemption.
+    """
     t0 = time.time()
+    step = str(cfg["step"])
+    n_folds = int(cfg["data"]["n_folds"])
+    pred_path = seed_pred_path(work, step, seed)
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "preds").mkdir(parents=True, exist_ok=True)
+
+    def _finish(pred: pd.DataFrame, n_params: int, d_model: int, resumed: bool) -> dict:
+        mets = metrics_for_seed(pred, cfg)
+        mets["seed"] = int(seed)
+        mets["n_params"] = int(n_params)
+        mets["d_model"] = int(d_model)
+        mets["elapsed_sec"] = float(time.time() - t0)
+        mets["pred_path"] = str(pred_path)
+        mets["resumed"] = bool(resumed)
+        print(
+            f"[csrank] seed={seed} RankIC={mets['rankic_mean']:.4f} NW-t={mets['rankic_nw_t']:.2f} "
+            f"beats_null={mets['beats_own_null']} n_params={n_params} resumed={resumed}",
+            flush=True,
+        )
+        return mets
+
+    if pred_path.exists():
+        pred = pd.read_parquet(pred_path)
+        if pred_covers_folds(pred, n_folds):
+            if meta is None:
+                meta = prepare(cfg, work)
+            n_params, d_model = _count_params(cfg, int(meta.get("n_feat") or 7))
+            print(
+                f"[csrank] resume seed={seed} complete parquet folds={n_folds} "
+                f"rows={len(pred)} n_params={n_params}",
+                flush=True,
+            )
+            return _finish(pred, n_params, d_model, resumed=True)
+        print(
+            f"[csrank] incomplete seed parquet seed={seed} folds={pred['fold_id'].nunique()}; will fill missing",
+            flush=True,
+        )
+
     if meta is None:
         meta = prepare(cfg, work)
     cache = SequenceCache.load(Path(meta["cache_dir"]))
     folds = _folds_from_meta(meta)
-    parts = []
-    n_params = None
-    d_model = None
+    if len(folds) != n_folds:
+        raise RuntimeError(f"meta folds={len(folds)} cfg n_folds={n_folds}")
+    n_params, d_model = _count_params(cfg, int(cache.n_feat))
+
+    parts: list[pd.DataFrame] = []
+    done: set[int] = set()
+    if pred_path.exists():
+        existing = pd.read_parquet(pred_path)
+        for fid, g in existing.groupby("fold_id", sort=True):
+            parts.append(g.reset_index(drop=True))
+            done.add(int(fid))
     for fold in folds:
+        fid = int(fold.fold_id)
+        if fid in done:
+            continue
+        shard = fold_pred_path(work, step, seed, fid)
+        if shard.exists():
+            g = pd.read_parquet(shard)
+            parts.append(g)
+            done.add(fid)
+            print(f"[csrank] resume seed={seed} fold={fid} from shard rows={len(g)}", flush=True)
+
+    n_resumed = len(done)
+    for fold in folds:
+        fid = int(fold.fold_id)
+        if fid in done:
+            print(f"[csrank] seed={seed} fold={fid} skip (already on disk)", flush=True)
+            continue
         rec = train_fold(cache, fold, cfg, seed=int(seed), device="cpu")
         n_params = rec.n_params
         d_model = rec.d_model
         idx = date_mask(cache, fold.test_start, fold.test_end)
-        parts.append(scores_to_long(cache, idx, rec.scores, fold.fold_id, seed))
+        part = scores_to_long(cache, idx, rec.scores, fold.fold_id, seed)
+        shard = fold_pred_path(work, step, seed, fid)
+        _write_pred(shard, part)
+        parts.append(part)
+        done.add(fid)
         print(
-            f"[csrank] seed={seed} fold={fold.fold_id} done val_ic={rec.best_val_ic:.4f} ep={rec.best_epoch}",
+            f"[csrank] seed={seed} fold={fid} done val_ic={rec.best_val_ic:.4f} ep={rec.best_epoch}",
             flush=True,
         )
-    pred = pd.concat(parts, ignore_index=True)
-    pred_dir = work / "preds"
-    pred_dir.mkdir(parents=True, exist_ok=True)
-    pred_path = pred_dir / f"{cfg['step']}_seed{seed}.parquet"
-    pred.to_parquet(pred_path, index=False)
-    mets = metrics_for_seed(pred, cfg)
-    mets["seed"] = int(seed)
-    mets["n_params"] = int(n_params or 0)
-    mets["d_model"] = int(d_model or 0)
-    mets["elapsed_sec"] = float(time.time() - t0)
-    mets["pred_path"] = str(pred_path)
-    print(
-        f"[csrank] seed={seed} RankIC={mets['rankic_mean']:.4f} NW-t={mets['rankic_nw_t']:.2f} "
-        f"beats_null={mets['beats_own_null']} n_params={n_params}",
-        flush=True,
-    )
-    return mets
+        if on_checkpoint is not None:
+            on_checkpoint()
+
+    pred = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    if not pred_covers_folds(pred, n_folds):
+        have = sorted({int(x) for x in pred["fold_id"].unique()}) if len(pred) and "fold_id" in pred.columns else []
+        raise RuntimeError(f"seed={seed} missing folds have={have} need={n_folds}")
+    _write_pred(pred_path, pred)
+    if on_checkpoint is not None:
+        on_checkpoint()
+    for fold in folds:
+        shard = fold_pred_path(work, step, seed, int(fold.fold_id))
+        if shard.exists():
+            shard.unlink()
+    if on_checkpoint is not None:
+        on_checkpoint()
+    return _finish(pred, int(n_params or 0), int(d_model or 0), resumed=n_resumed > 0)
 
 
 def run_step(
