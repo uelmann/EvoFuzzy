@@ -19,3 +19,15 @@ Published A0 reference bar: RankIC 0.0803, NW-t 7.80.
 
 STOP_LADDER=TRUE
 REASON=A0 RankIC 0.0992±0.0017 vs A1 0.0976; mean-std 0.0975 vs A1 mean; folds+ 18.0 vs 18.0; higher=True stable=False folds=True
+
+## Equity (same 5/5 LS book, 10 bps, Barroso–Santa-Clara 15%, lev cap 2)
+
+Mean of the five seed paths, start=1. No retrain; rebuilt from saved scores.
+
+| step | mean net last | mean gross last | mean-net maxDD |
+|---|---|---|---|
+| a1 | 0.959 | 1.684 | -0.425 |
+| a0 | 1.224 | 2.124 | -0.359 |
+
+Charts: `charts/csrank_a1_equity.png`, `charts/csrank_a0_equity.png`, `charts/csrank_a0_vs_a1_equity.png`.
+Gross is positive; 10 bps and ~41/year turnover eat most of A1 and a large part of A0. The RankIC stop rule is unchanged: attention does not beat z-score stably. Nothing adopted.

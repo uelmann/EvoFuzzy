@@ -113,7 +113,7 @@ def run_step_job(step: str) -> dict:
     from csrank.backtest import aggregate_seeds, attention_beats_zscore
     from csrank.config import feature_names, load_config
     from csrank.report import render_step_md, render_summary_table, write_json
-    from csrank.run import _jsonable, _plot_step, prepare
+    from csrank.run import _jsonable, _plot_step, plot_equity_from_pred_dir, prepare
 
     t0 = time.time()
     addendum = _addendum()
@@ -154,6 +154,8 @@ def run_step_job(step: str) -> dict:
     payload = {"step": step, "config": cfg, "agg": _jsonable(agg), "per_seed": _jsonable(recs), "extra": _jsonable(extra)}
     write_json(rep_dir / f"csrank_{step}.json", payload)
     _plot_step(agg, recs, chart_dir, step)
+    have_steps = [st for st in ("a1", "a0", "a2", "a3", "a4") if (WORK / "preds" / f"{st}_seed{seeds[0]}.parquet").exists()]
+    plot_equity_from_pred_dir(WORK / "preds", have_steps, seeds, chart_dir, cfg)
 
     summary = {}
     for st in ("a1", "a0", "a2", "a3", "a4"):

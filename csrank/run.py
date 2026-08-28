@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from csrank.backtest import aggregate_seeds, metrics_for_seed
+from csrank.backtest import aggregate_seeds, long_short_book, metrics_for_seed
 from csrank.config import feature_names, load_config
 from csrank.data import SequenceCache, build_sequence_cache, date_mask, load_panel, make_n_folds
 from csrank.report import render_step_md, write_json
@@ -339,3 +339,121 @@ def _plot_step(agg: dict, per: list[dict], chart_dir: Path, step: str) -> None:
         fig.tight_layout()
         fig.savefig(chart_dir / f"csrank_{step}_decile.png", dpi=120)
         plt.close(fig)
+
+
+def _book_equity(pred: pd.DataFrame, cfg: dict) -> tuple[pd.Series, pd.Series, dict]:
+    bcfg = cfg["backtest"]
+    book = long_short_book(
+        pred,
+        n_side=int(bcfg["n_side"]),
+        cost_bps=float(bcfg["cost_bps"]),
+        target_vol=float(bcfg["target_vol"]),
+        vol_span=int(bcfg["vol_span"]),
+        max_leverage=float(bcfg["max_leverage"]),
+        ann=int(bcfg["ann"]),
+    )
+    eq_g = (1.0 + book["gross"].fillna(0.0)).cumprod()
+    eq_n = (1.0 + book["net"].fillna(0.0)).cumprod()
+    return eq_g, eq_n, book
+
+
+def plot_equity_from_pred_dir(
+    pred_dir: Path,
+    steps: list[str],
+    seeds: list[int],
+    chart_dir: Path,
+    cfg: dict,
+) -> dict:
+    """Rebuild the 5/5 LS book from saved scores. No retrain. Same costs as the report."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    chart_dir.mkdir(parents=True, exist_ok=True)
+    colors = {"a1": "#4c78a8", "a0": "#f58518", "a2": "#54a24b", "a3": "#b279a2", "a4": "#e45756"}
+    out: dict = {}
+    mean_net: dict[str, pd.Series] = {}
+    mean_gross: dict[str, pd.Series] = {}
+    for step in steps:
+        nets = []
+        grosses = []
+        for seed in seeds:
+            p = Path(pred_dir) / f"{step}_seed{int(seed)}.parquet"
+            if not p.exists():
+                print(f"[csrank] equity skip missing {p}", flush=True)
+                continue
+            pred = pd.read_parquet(p)
+            eq_g, eq_n, book = _book_equity(pred, cfg)
+            nets.append(eq_n.rename(f"s{seed}"))
+            grosses.append(eq_g.rename(f"s{seed}"))
+            out[f"{step}_seed{seed}"] = {
+                "sharpe_net": book["sharpe_net"],
+                "sharpe_gross": book["sharpe_gross"],
+                "maxdd_net": book["maxdd_net"],
+                "eq_net_last": float(eq_n.iloc[-1]) if len(eq_n) else float("nan"),
+                "eq_gross_last": float(eq_g.iloc[-1]) if len(eq_g) else float("nan"),
+            }
+        if not nets:
+            continue
+        net_df = pd.concat(nets, axis=1).sort_index()
+        gr_df = pd.concat(grosses, axis=1).sort_index()
+        mnet = net_df.mean(axis=1)
+        mgr = gr_df.mean(axis=1)
+        mean_net[step] = mnet
+        mean_gross[step] = mgr
+        fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
+        ax, axd = axes
+        col = colors.get(step, "#4c78a8")
+        for c in net_df.columns:
+            ax.plot(net_df.index, net_df[c], color=col, alpha=0.25, lw=0.8)
+        ax.plot(mgr.index, mgr, color=col, ls="--", lw=1.2, label="mean gross")
+        ax.plot(mnet.index, mnet, color=col, lw=2.0, label="mean net")
+        ax.axhline(1.0, color="grey", lw=0.7)
+        ax.set_ylabel("equity (start=1)")
+        ax.set_title(
+            f"CSRANK {step} LS 5/5 · 10 bps · Barroso–Santa-Clara 15% · lev cap 2 · 5 seeds"
+        )
+        ax.legend(loc="upper left")
+        dd = mnet / mnet.cummax() - 1.0
+        axd.fill_between(dd.index, dd.values, 0.0, color=col, alpha=0.35)
+        axd.set_ylabel("mean-net DD")
+        axd.set_xlabel("")
+        fig.tight_layout()
+        fig.savefig(chart_dir / f"csrank_{step}_equity.png", dpi=140)
+        plt.close(fig)
+        rec = pd.DataFrame({"eq_net_mean": mnet, "eq_gross_mean": mgr})
+        rec.to_parquet(chart_dir / f"csrank_{step}_equity.parquet")
+        out[step] = {
+            "eq_net_last_mean": float(mnet.iloc[-1]),
+            "eq_gross_last_mean": float(mgr.iloc[-1]),
+            "maxdd_mean_net": float(dd.min()) if len(dd) else float("nan"),
+            "n_seeds": int(net_df.shape[1]),
+        }
+        print(
+            f"[csrank] equity {step} mean-net last={mnet.iloc[-1]:.3f} "
+            f"mean-gross last={mgr.iloc[-1]:.3f} maxdd={float(dd.min()):.3f}",
+            flush=True,
+        )
+    if len(mean_net) >= 2:
+        fig, ax = plt.subplots(figsize=(9, 4.5))
+        for step, s in mean_net.items():
+            col = colors.get(step, "#4c78a8")
+            ax.plot(
+                mean_gross[step].index,
+                mean_gross[step],
+                color=col,
+                ls="--",
+                lw=1.1,
+                alpha=0.85,
+                label=f"{step} mean gross",
+            )
+            ax.plot(s.index, s, color=col, lw=2.0, label=f"{step} mean net")
+        ax.axhline(1.0, color="grey", lw=0.7)
+        ax.set_ylabel("equity (start=1)")
+        ax.set_title("CSRANK A0 vs A1 mean equity · net solid, gross dashed · 10 bps")
+        ax.legend(loc="upper left")
+        fig.tight_layout()
+        fig.savefig(chart_dir / "csrank_a0_vs_a1_equity.png", dpi=140)
+        plt.close(fig)
+    return out

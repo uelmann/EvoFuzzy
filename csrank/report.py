@@ -132,6 +132,21 @@ def render_step_md(
                 f"enter events={ch.get('n_enter_events')} exit events={ch.get('n_exit_events')}",
             ]
         )
+    eq = extra.get("equity") or {}
+    if eq:
+        lines.extend(
+            [
+                "",
+                "## Equity (same book as the metrics)",
+                "",
+                f"Long-short extreme 5/5, 10 bps, Barroso–Santa-Clara 15%, lev cap 2. "
+                f"Mean across seeds, start=1. Mean net last=`{_fmt(eq.get('eq_net_last_mean'))}` "
+                f"mean gross last=`{_fmt(eq.get('eq_gross_last_mean'))}` "
+                f"mean-net maxDD=`{_fmt(eq.get('maxdd_mean_net'))}`.",
+                "",
+                f"Chart: `charts/csrank_{step}_equity.png`. Overlay: `charts/csrank_a0_vs_a1_equity.png`.",
+            ]
+        )
     lines.extend(["", "## Addendum (frozen before results)", "", addendum.strip(), ""])
     return "\n".join(lines) + "\n"
 
