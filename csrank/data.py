@@ -436,6 +436,6 @@ def build_sequence_cache(
 
 
 def date_mask(cache: SequenceCache, start, end) -> np.ndarray:
-    dts = pd.to_datetime(cache.dates, utc=True)
+    dts = pd.DatetimeIndex(pd.to_datetime(cache.dates, utc=True)).tz_convert("UTC").normalize()
     m = (dts >= _utc_norm(start)) & (dts <= _utc_norm(end))
-    return np.flatnonzero(m.to_numpy())
+    return np.flatnonzero(np.asarray(m))
