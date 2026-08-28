@@ -1,0 +1,457 @@
+{
+  "step": "a1",
+  "config": {
+    "step": "a1",
+    "description": "A1 first. Stage 2 = CS z-score (zero extra params). GRU encoder, linear head, stage 4 off.",
+    "data": {
+      "panel": "/data/quant/btcb/full/panel.parquet",
+      "universe_n": 50,
+      "lookback": 60,
+      "min_lookback": 60,
+      "horizon": 1,
+      "usable_from": "2017-09-30",
+      "n_folds": 18,
+      "min_train_days": 730,
+      "inner_val_days": 90,
+      "embargo_extra": 3,
+      "return_horizons": [
+        1,
+        5,
+        10,
+        21
+      ],
+      "yz_window": 20,
+      "volume_norm_window": 20,
+      "feature_clip": 10.0,
+      "pit_dv_window": 30,
+      "pit_dv_min_periods": 10
+    },
+    "model": {
+      "encoder": "gru",
+      "d_model": 64,
+      "n_heads": 4,
+      "tcn_kernel": 3,
+      "tcn_dilations": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "context_k": 8,
+      "stage2": "zscore",
+      "stage4": false,
+      "head": "linear",
+      "rankglu_bottleneck": 12,
+      "rankglu_gamma_init": 1.0,
+      "max_params": 100000
+    },
+    "train": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_dates": 16,
+      "max_epochs": 30,
+      "patience": 8,
+      "grad_clip": 1.0,
+      "soft_spearman_tau": 1.0,
+      "min_list": 10
+    },
+    "backtest": {
+      "n_side": 5,
+      "cost_bps": 10.0,
+      "target_vol": 0.15,
+      "vol_span": 63,
+      "max_leverage": 2.0,
+      "n_null": 15,
+      "null_shuffle_seeds": [
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115
+      ],
+      "ann": 365
+    }
+  },
+  "agg": {
+    "rankic_mean": {
+      "mean": 0.09756522267350143,
+      "std": 0.0017113687410283498,
+      "n": 5
+    },
+    "rankic_nw_t": {
+      "mean": 16.394906526933404,
+      "std": 0.24353152700752828,
+      "n": 5
+    },
+    "n_folds_positive": {
+      "mean": 18.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "sharpe_gross": {
+      "mean": 0.5312380671100858,
+      "std": 0.1764469028995156,
+      "n": 5
+    },
+    "sharpe_net": {
+      "mean": 0.03479023681424168,
+      "std": 0.16001610153829243,
+      "n": 5
+    },
+    "maxdd": {
+      "mean": -0.45774999112613024,
+      "std": 0.058978577553606505,
+      "n": 5
+    },
+    "turnover_ann": {
+      "mean": 40.81738107924128,
+      "std": 1.5329233927039772,
+      "n": 5
+    },
+    "decile_mean_y": [
+      {
+        "mean": -0.0028700878186954507,
+        "std": 0.0004549018868885785,
+        "n": 5
+      },
+      {
+        "mean": -0.0004092162928903844,
+        "std": 0.00014955484724890275,
+        "n": 5
+      },
+      {
+        "mean": 0.0010551642564169488,
+        "std": 0.00018959812664651985,
+        "n": 5
+      },
+      {
+        "mean": 0.00150304266351428,
+        "std": 0.00027886307706822524,
+        "n": 5
+      },
+      {
+        "mean": 0.0012724872518369741,
+        "std": 0.00021882135956515498,
+        "n": 5
+      },
+      {
+        "mean": 0.0018990703602769156,
+        "std": 0.0001394817068335741,
+        "n": 5
+      },
+      {
+        "mean": 0.0020338795448569236,
+        "std": 0.00036055497517005323,
+        "n": 5
+      },
+      {
+        "mean": 0.0018766970033575533,
+        "std": 0.000389292414171574,
+        "n": 5
+      },
+      {
+        "mean": 0.002381510938249508,
+        "std": 0.00027920086727625907,
+        "n": 5
+      },
+      {
+        "mean": 0.0009650748839854222,
+        "std": 0.0001708168834836582,
+        "n": 5
+      }
+    ],
+    "n_seeds_beat_null": 5,
+    "n_seeds": 5,
+    "beats_own_null": true,
+    "null_rankic_p95": {
+      "mean": 0.0761299224266673,
+      "std": 0.0012118625309761237,
+      "n": 5
+    },
+    "null_rankic_mean": {
+      "mean": 0.07354523472472632,
+      "std": 0.0009445760599259435,
+      "n": 5
+    }
+  },
+  "per_seed": [
+    {
+      "n_days": 2505,
+      "rankic_mean": 0.10019380734875648,
+      "rankic_std": 0.3048624121288528,
+      "rankic_nw_t": 16.681274952902545,
+      "n_folds_positive": 18,
+      "n_folds": 18,
+      "decile_mean_y": [
+        -0.003561970449909483,
+        -0.0006581646044121347,
+        0.001261510776991333,
+        0.0016437010581196712,
+        0.0012266537756072935,
+        0.0020882601397304262,
+        0.0024471935834998355,
+        0.0017434945305773708,
+        0.0027118032808302935,
+        0.0009764466664416634
+      ],
+      "sharpe_gross": 0.6734211567691563,
+      "sharpe_net": 0.14555528867326167,
+      "maxdd": -0.4156903236356301,
+      "turnover_ann": 42.827482119695716,
+      "forced_exits": 0,
+      "mean_leverage": 0.357667469221335,
+      "null": {
+        "obs_rankic": 0.10019380734875648,
+        "obs_nw_t": 16.681274952902545,
+        "null_rankic_mean": 0.07375927180595208,
+        "null_rankic_p95": 0.07662347884814387,
+        "null_rankic_p50": 0.07409535406146174,
+        "null_sharpe_net_mean": -0.5776842680778492,
+        "null_sharpe_net_p95": -0.31980847770511545,
+        "beats_null_rankic": true,
+        "beats_null_sharpe": true,
+        "beats_own_null": true,
+        "n_null": 15,
+        "design": "signal-side vol-matched shuffle of scores within date x vol quintile; 15 replicates; no retrain"
+      },
+      "beats_own_null": true,
+      "seed": 42,
+      "n_params": 14081,
+      "d_model": 64,
+      "elapsed_sec": 212.18045568466187,
+      "pred_path": "/data/quant/btcb/csrank/preds/a1_seed42.parquet",
+      "resumed": true
+    },
+    {
+      "n_days": 2505,
+      "rankic_mean": 0.09586533404827574,
+      "rankic_std": 0.30339345036534554,
+      "rankic_nw_t": 16.17578681585665,
+      "n_folds_positive": 18,
+      "n_folds": 18,
+      "decile_mean_y": [
+        -0.002951850263944313,
+        -0.00030787796380061367,
+        0.0008848685904249457,
+        0.0017151186431280771,
+        0.0015159939495820313,
+        0.001962422652369463,
+        0.0022539296720674082,
+        0.0012551399683594113,
+        0.002488028166411926,
+        0.0008057053485041759
+      ],
+      "sharpe_gross": 0.623760082769342,
+      "sharpe_net": 0.11575289726164005,
+      "maxdd": -0.416744868010828,
+      "turnover_ann": 41.725107518915074,
+      "forced_exits": 0,
+      "mean_leverage": 0.3531393699671375,
+      "null": {
+        "obs_rankic": 0.09586533404827574,
+        "obs_nw_t": 16.17578681585665,
+        "null_rankic_mean": 0.0720509759667478,
+        "null_rankic_p95": 0.07435321802747567,
+        "null_rankic_p50": 0.07227799230490708,
+        "null_sharpe_net_mean": -0.7546229332436959,
+        "null_sharpe_net_p95": -0.39490090758021007,
+        "beats_null_rankic": true,
+        "beats_null_sharpe": true,
+        "beats_own_null": true,
+        "n_null": 15,
+        "design": "signal-side vol-matched shuffle of scores within date x vol quintile; 15 replicates; no retrain"
+      },
+      "beats_own_null": true,
+      "seed": 43,
+      "n_params": 14081,
+      "d_model": 64,
+      "elapsed_sec": 211.6552221775055,
+      "pred_path": "/data/quant/btcb/csrank/preds/a1_seed43.parquet",
+      "resumed": true
+    },
+    {
+      "n_days": 2505,
+      "rankic_mean": 0.09702099466696519,
+      "rankic_std": 0.3060811634865583,
+      "rankic_nw_t": 16.275964750208775,
+      "n_folds_positive": 18,
+      "n_folds": 18,
+      "decile_mean_y": [
+        -0.0025329426393070754,
+        -0.0004248471551951539,
+        0.00119956989140345,
+        0.0011848064613236423,
+        0.0011605252865606235,
+        0.0019010029164007011,
+        0.0019758212861565733,
+        0.0022185689071458742,
+        0.001952866779748856,
+        0.0009820722458009814
+      ],
+      "sharpe_gross": 0.4843690253341929,
+      "sharpe_net": 0.005583213421810881,
+      "maxdd": -0.5238679185185107,
+      "turnover_ann": 39.558213028746856,
+      "forced_exits": 0,
+      "mean_leverage": 0.356136501746207,
+      "null": {
+        "obs_rankic": 0.09702099466696519,
+        "obs_nw_t": 16.275964750208775,
+        "null_rankic_mean": 0.07451653132208352,
+        "null_rankic_p95": 0.07740808446484086,
+        "null_rankic_p50": 0.07431627899596654,
+        "null_sharpe_net_mean": -0.6484519489608875,
+        "null_sharpe_net_p95": -0.25402425725185507,
+        "beats_null_rankic": true,
+        "beats_null_sharpe": true,
+        "beats_own_null": true,
+        "n_null": 15,
+        "design": "signal-side vol-matched shuffle of scores within date x vol quintile; 15 replicates; no retrain"
+      },
+      "beats_own_null": true,
+      "seed": 44,
+      "n_params": 14081,
+      "d_model": 64,
+      "elapsed_sec": 210.8020830154419,
+      "pred_path": "/data/quant/btcb/csrank/preds/a1_seed44.parquet",
+      "resumed": true
+    },
+    {
+      "n_days": 2505,
+      "rankic_mean": 0.096493795505573,
+      "rankic_std": 0.30670008413438865,
+      "rankic_nw_t": 16.20659556575449,
+      "n_folds_positive": 18,
+      "n_folds": 18,
+      "decile_mean_y": [
+        -0.002393551902776514,
+        -0.000370338004527924,
+        0.0010973653104546489,
+        0.0017545203119202536,
+        0.0009909621463788272,
+        0.0017187675314404565,
+        0.0014894291977491046,
+        0.002081761847133798,
+        0.002439090189983443,
+        0.0008277004842124395
+      ],
+      "sharpe_gross": 0.24248705129339945,
+      "sharpe_net": -0.23293354176324632,
+      "maxdd": -0.5207590820798376,
+      "turnover_ann": 39.100959684175116,
+      "forced_exits": 0,
+      "mean_leverage": 0.354567325379273,
+      "null": {
+        "obs_rankic": 0.096493795505573,
+        "obs_nw_t": 16.20659556575449,
+        "null_rankic_mean": 0.07408644019689233,
+        "null_rankic_p95": 0.07678066538179218,
+        "null_rankic_p50": 0.07399159551834787,
+        "null_sharpe_net_mean": -0.6889201217114308,
+        "null_sharpe_net_p95": -0.30541901851466635,
+        "beats_null_rankic": true,
+        "beats_null_sharpe": true,
+        "beats_own_null": true,
+        "n_null": 15,
+        "design": "signal-side vol-matched shuffle of scores within date x vol quintile; 15 replicates; no retrain"
+      },
+      "beats_own_null": true,
+      "seed": 45,
+      "n_params": 14081,
+      "d_model": 64,
+      "elapsed_sec": 332.984516620636,
+      "pred_path": "/data/quant/btcb/csrank/preds/a1_seed45.parquet",
+      "resumed": true
+    },
+    {
+      "n_days": 2505,
+      "rankic_mean": 0.09825218179793672,
+      "rankic_std": 0.30187556432853124,
+      "rankic_nw_t": 16.634910549944546,
+      "n_folds_positive": 18,
+      "n_folds": 18,
+      "decile_mean_y": [
+        -0.002910123837539868,
+        -0.00028485373651609584,
+        0.0008325067128103667,
+        0.001217066843079756,
+        0.001468301101056095,
+        0.0018248985614435316,
+        0.002003023984811698,
+        0.002084519763571313,
+        0.0023157662742730204,
+        0.0012334496749678505
+      ],
+      "sharpe_gross": 0.6321530193843388,
+      "sharpe_net": 0.1399933264777421,
+      "maxdd": -0.4116877633858448,
+      "turnover_ann": 40.875143044673656,
+      "forced_exits": 0,
+      "mean_leverage": 0.3558305566728136,
+      "null": {
+        "obs_rankic": 0.09825218179793672,
+        "obs_nw_t": 16.634910549944546,
+        "null_rankic_mean": 0.07331295433195585,
+        "null_rankic_p95": 0.07548416541108394,
+        "null_rankic_p50": 0.07353588820228767,
+        "null_sharpe_net_mean": -0.6465139974645314,
+        "null_sharpe_net_p95": -0.3094024726646347,
+        "beats_null_rankic": true,
+        "beats_null_sharpe": true,
+        "beats_own_null": true,
+        "n_null": 15,
+        "design": "signal-side vol-matched shuffle of scores within date x vol quintile; 15 replicates; no retrain"
+      },
+      "beats_own_null": true,
+      "seed": 46,
+      "n_params": 14081,
+      "d_model": 64,
+      "elapsed_sec": 611.8297538757324,
+      "pred_path": "/data/quant/btcb/csrank/preds/a1_seed46.parquet",
+      "resumed": true
+    }
+  ],
+  "extra": {
+    "n_params": 14081,
+    "d_model": 64,
+    "feat_cols": [
+      "ret_1",
+      "ret_5",
+      "ret_10",
+      "ret_21",
+      "yz_vol_20",
+      "range_norm",
+      "vol_norm"
+    ],
+    "churn": {
+      "n_dates": 4500,
+      "mean_n": 49.98755555555555,
+      "mean_enter": 0.7686152478328517,
+      "mean_exit": 0.7675038897532785,
+      "n_enter_events": 3503,
+      "n_exit_events": 3453
+    },
+    "n_dates": 3240,
+    "elapsed_sec": 624.46666431427,
+    "panel_sha256": "c8062ed5d524584c1369e2dab1a075e51c1e6b7c2ad90982bf810ee76eb11249",
+    "gpu_used": false
+  }
+}

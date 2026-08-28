@@ -1,0 +1,13 @@
+step: a1
+description: "A1 first. Stage 2 = CS z-score (zero extra params). GRU encoder, linear head, stage 4 off."
+data:
+  lookback: 60
+  horizon: 1
+  n_folds: 18
+model:
+  encoder: gru
+  d_model: 64
+  n_heads: 4
+  stage2: zscore
+  stage4: false
+  head: linear
