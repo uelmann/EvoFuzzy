@@ -1,0 +1,13 @@
+step: a0
+description: "A0 baseline. GRU + CS multi-head attention + linear head. No RankGLU, no Poh stage 4."
+data:
+  lookback: 60
+  horizon: 1
+  n_folds: 18
+model:
+  encoder: gru
+  d_model: 64
+  n_heads: 4
+  stage2: attention
+  stage4: false
+  head: linear

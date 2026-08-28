@@ -1,0 +1,18 @@
+step: a4
+description: "A4 = A3 with the other temporal encoder (GRU -> TCN dilated)."
+data:
+  lookback: 60
+  horizon: 1
+  n_folds: 18
+model:
+  encoder: tcn
+  d_model: 64
+  n_heads: 4
+  tcn_kernel: 3
+  tcn_dilations: [1, 2, 4, 8, 16]
+  context_k: 8
+  stage2: attention
+  stage4: true
+  head: rankglu
+  rankglu_bottleneck: 12
+  rankglu_gamma_init: 1.0

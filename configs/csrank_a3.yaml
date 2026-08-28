@@ -1,0 +1,16 @@
+step: a3
+description: "A3 = A2 + Poh stage-4 context-aware re-encoding (top-K and bottom-K keys/values only)."
+data:
+  lookback: 60
+  horizon: 1
+  n_folds: 18
+model:
+  encoder: gru
+  d_model: 64
+  n_heads: 4
+  context_k: 8
+  stage2: attention
+  stage4: true
+  head: rankglu
+  rankglu_bottleneck: 12
+  rankglu_gamma_init: 1.0

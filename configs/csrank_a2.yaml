@@ -1,0 +1,15 @@
+step: a2
+description: "A2 = winner of A0/A1 + RankGLU. Only run if A0 beats A1 clearly. Default assumes A0 (attention)."
+data:
+  lookback: 60
+  horizon: 1
+  n_folds: 18
+model:
+  encoder: gru
+  d_model: 64
+  n_heads: 4
+  stage2: attention
+  stage4: false
+  head: rankglu
+  rankglu_bottleneck: 12
+  rankglu_gamma_init: 1.0
