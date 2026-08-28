@@ -36,6 +36,7 @@ image = (
         "pyyaml",
         "pytest",
         "scikit-learn",
+        "lightgbm",
     )
     .pip_install("torch", extra_index_url="https://download.pytorch.org/whl/cpu")
     .env({"PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": "", "OMP_NUM_THREADS": "4"})

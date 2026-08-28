@@ -7,7 +7,23 @@ import pandas as pd
 from scipy import stats
 
 from baseline.evaluate import newey_west_t
-from btcb.model import vol_bucket_ids
+
+
+def vol_bucket_ids(vol: np.ndarray, n_bins: int = 5) -> np.ndarray:
+    """Rank-based quintiles; missing vol gets its own bucket (−1). Copied to avoid importing LightGBM."""
+    v = np.asarray(vol, dtype=float)
+    n = len(v)
+    out = np.full(n, -1, dtype=int)
+    m = np.isfinite(v)
+    nm = int(m.sum())
+    n_bins = int(n_bins)
+    if nm < max(4, n_bins):
+        out[m] = 0
+        return out
+    r = pd.Series(v[m]).rank(method="average", pct=True).to_numpy(dtype=float)
+    q = np.minimum((r * n_bins).astype(int), n_bins - 1)
+    out[m] = q
+    return out
 
 
 def _utc(s) -> pd.Series:
