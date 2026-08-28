@@ -178,30 +178,7 @@ def run_step_job(step: str) -> dict:
 
 @app.local_entrypoint()
 def main(step: str = "a1"):
-    print(f"[local] CSRANK step={step} (detach-safe spawn)...", flush=True)
+    print(f"[local] CSRANK step={step} (detach-safe spawn, no client wait)...", flush=True)
     fc = run_step_job.spawn(step)
-    print("[local] spawned run_step_job; waiting", flush=True)
-    summary = fc.get()
-    import shutil
-    import subprocess
-
-    art = Path("artifacts")
-    pulls = [
-        (f"reports/csrank_{step}.md", "reports"),
-        (f"reports/csrank_{step}.json", "reports"),
-        ("reports/csrank_poh_rankglu.md", "reports"),
-        (f"charts/csrank_{step}_rankic.png", "charts"),
-        (f"charts/csrank_{step}_decile.png", "charts"),
-    ]
-    for remote, kind in pulls:
-        name = Path(remote).name
-        dest = art / kind / name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        src = f"/data/quant/btcb/{remote}"
-        subprocess.run(["modal", "volume", "get", VOL_Q, src, str(dest), "--force"], check=False)
-        local = Path("reports" if kind == "reports" else "charts") / name
-        if dest.exists():
-            local.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(dest, local)
-    print(json.dumps(summary, indent=2, default=str), flush=True)
-    print(f"[local] DONE step={step}", flush=True)
+    print(f"[local] spawned run_step_job; function continues on Modal even if this client drops", flush=True)
+    print(f"[local] call_id={getattr(fc, 'object_id', None) or getattr(fc, '_function_call_id', None)}", flush=True)
